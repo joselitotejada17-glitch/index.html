@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cronómetro Pro+</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #111;
+      color: #fff;
+      margin-top: 60px;
+    }
+    #time {
+      font-size: 60px;
+      margin: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .start { background: green; }
+    .stop { background: red; }
+    .reset { background: gray; }
+    .lap { background: blue; }
+    .clear { background: orange; }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      max-width: 300px;
+      margin: auto;
+    }
+    li {
+      background: #222;
+      margin: 5px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>⏱️ Cronómetro PRO+</h1>
+<div id="time">00:00:00</div>
+
+<button class="start" onclick="start()">Iniciar</button>
+<button class="stop" onclick="stop()">Pausar</button>
+<button class="reset" onclick="reset()">Reset</button>
+<button class="lap" onclick="saveLap()">Guardar tiempo</button>
+<button class="clear" onclick="clearLaps()">Borrar registros</button>
+
+<h2>📋 Registros</h2>
+<ul id="laps"></ul>
+
+<script>
+let seconds = 0;
+let interval = null;
+
+function formatTime(sec){
+  let hrs = String(Math.floor(sec / 3600)).padStart(2,'0');
+  let mins = String(Math.floor((sec % 3600)/60)).padStart(2,'0');
+  let secs = String(sec % 60).padStart(2,'0');
+  return `${hrs}:${mins}:${secs}`;
+}
+
+function updateTime() {
+  seconds++;
+  document.getElementById("time").innerText = formatTime(seconds);
+}
+
+function start(){
+  if(!interval){
+    interval = setInterval(updateTime, 1000);
+  }
+}
+
+function stop(){
+  clearInterval(interval);
+  interval = null;
+}
+
+function reset(){
+  stop();
+  seconds = 0;
+  document.getElementById("time").innerText = "00:00:00";
+}
+
+function saveLap(){
+  let time = formatTime(seconds);
+  let laps = JSON.parse(localStorage.getItem("laps")) || [];
+  laps.push(time);
+  localStorage.setItem("laps", JSON.stringify(laps));
+  renderLaps();
+}
+
+function renderLaps(){
+  let laps = JSON.parse(localStorage.getItem("laps")) || [];
+  let list = document.getElementById("laps");
+  list.innerHTML = "";
+  laps.forEach((lap, i) => {
+    let li = document.createElement("li");
+    li.textContent = `#${i+1} - ${lap}`;
+    list.appendChild(li);
+  });
+}
+
+function clearLaps(){
+  localStorage.removeItem("laps");
+  renderLaps();
+}
+
+// cargar al iniciar
+renderLaps();
+</script>
+
+</body>
+</html>
